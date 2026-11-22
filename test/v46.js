@@ -17,7 +17,7 @@ chk('money template',T('осталось оплатить 36 000 ₸')==='36 000
 chk('parts with dot',T('Зарплата · Карта')==='Salary · Card');
 chk('fragments',/Enough until/.test(T('Хватит до 5 декабря. Держись в 1 000 ₸ в день.')));
 chk('user data kept',T('Магнум')==='Магнум');
-chk('raw tour',run("trRaw(TOURS[2].t)").includes('{r Expense}'));
+chk('raw tour',run("trRaw(TOURS[1].t)").includes('{r Expense}'));
 chk('plural en',run("plural(1,['день','дня','дней'])")==='день'&&run("plural(3,['день','дня','дней'])")==='дней');
 chk('date en',run("fmtDate('2026-12-05')")==='Dec 5');
 run("S.lang='ru'");chk('date ru',run("fmtDate('2026-12-05')")==='5 декабря');

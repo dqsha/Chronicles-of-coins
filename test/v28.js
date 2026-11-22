@@ -13,7 +13,7 @@ run("S.tx=[];UI.tab='plan';render()");
 chk('plan has ? buttons',app().indexOf('data-act="hint"')>0);
 chk('all hints have title + text',run("Object.keys(HINTS).every(k=>HINTS[k].length>=2&&HINTS[k].every(t=>t&&t.length>2))"));
 act('hint','pro');let L=lay();
-chk('hint sheet: title + plain text',L.indexOf('hint-main')>0&&L.indexOf('Пророчества')>0&&L.indexOf('Зачем это в жизни')<0);
+chk('hint sheet: title + plain text',L.indexOf('hint-main')>0&&L.indexOf('Ожидани')>0&&L.indexOf('Зачем это в жизни')<0);
 act('hintok');chk('hint closes',run('UI.sheet')===null);
 // подсказка внутри окна возвращает обратно
 act('gear');act('hint','gear');chk('hint over sheet',run("UI.sheet.kind")==='hint');

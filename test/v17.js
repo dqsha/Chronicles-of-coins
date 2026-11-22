@@ -19,7 +19,7 @@ run("UI.tab='stats';UI.period='month';UI.mon='2026-11';render()");
 chk('stats hide buttons',['s_kpi','s_chart','s_cats','s_days'].every(k=>app().includes('data-v="'+k+'"')));
 act('hide','s_chart');chk('stats chart hidden',!app().includes('<h2>Доходы и расходы'));
 run("UI.tab='wallet';render()");
-chk('wallet hide button (history)',app().includes('data-v="w_hist"'));run("UI.tab='plan';render()");chk('plan hide buttons',['w_goals','w_mand'].every(k=>app().includes('data-v="'+k+'"')));run("UI.tab='hero';render()");chk('hero hide button',app().includes('data-v="w_chr"'));run("UI.tab='wallet';render()");
+chk('wallet hide button (history)',app().includes('data-v="w_hist"'));run("UI.tab='plan';render()");chk('plan hide buttons + add card',app().includes('data-v="forecast"')&&app().includes('t-padd'));run("UI.tab='hero';render()");chk('hero hide button',app().includes('data-v="w_chr"'));run("UI.tab='wallet';render()");
 chk('accounts never hideable',app().includes('id="t-acc"')&&!app().includes('data-v="w_acc"'));
 chk('button has visible text',app().includes('>скрыть</button>'));
 // свайп

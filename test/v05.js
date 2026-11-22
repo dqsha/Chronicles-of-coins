@@ -24,7 +24,7 @@ chk('fx default soft for new players',run('fxMode()')==='soft');
 act('fx','soft');chk('fx soft stored',run('S.fx')==='soft'&&run('fxMode()')==='soft');
 act('fx','off');chk('fx off',run('fxMode()')==='off');
 act('fx','bogus');chk('fx bogus falls back to full',run('S.fx')==='full');
-run(`S.calm=true`);chk('calm forces fx off',run('fxMode()')==='off');run(`S.calm=false`);
+run(`applyMode(true)`);chk('plain mode preset: fx off',run('fxMode()')==='off');run(`S.fx='soft'`);chk('plain mode: fx can be turned back on',run('fxMode()')==='soft');run(`applyMode(false);S.fx='full'`);
 // fx job is created by gaining xp, same regardless of money amount
 run(`S.fx='full';UI.fxJob=null;gainXp(10,'t');flush()`);chk('xp creates fx job',run('UI.fxJob')!==null&&run('UI.fxJob.xp')===10);
 run(`S.fx='off';UI.fxJob=null;gainXp(10,'t');flush()`);chk('fx off: no job',run('UI.fxJob')===null);

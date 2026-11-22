@@ -11,10 +11,10 @@ const near=(a,b)=>Math.abs(a-b)<0.01;
 run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:100000}];NOW='2026-11-11'");
 run("S.hintSeen={};S.tx=[];UI.tab='plan';render()");
 chk('new ? glows',app().indexOf('class="qm"')>0&&app().indexOf('qm seen')<0);
-act('hint','pro');
-chk('seen saved',run("S.hintSeen.pro")===1);
+act('hint','forecast');
+chk('seen saved',run("S.hintSeen.forecast")===1);
 chk('seen ? is grey class',app().indexOf('qm seen')>0);
-chk('other ? still glows',app().indexOf('class="qm"')>0);
+chk('other ? still glows',(run("UI.tab='home';render()"),app().indexOf('class="qm"')>0));
 act('hintok');
 // merge: hintSeen объединяется
 const mg=run("mergeStates({savedAt:2,epoch:'e',hintSeen:{a:1}},{savedAt:1,epoch:'e',hintSeen:{b:1}}).hintSeen");
