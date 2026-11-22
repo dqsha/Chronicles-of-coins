@@ -20,11 +20,10 @@ const act=(a,v,ds)=>{ctx.__el={dataset:Object.assign({v},ds||{}),disabled:false}
 const L=()=>els['#tourlayer'].innerHTML;
 run(`startTour()`);chk('tour step 1 card + mage',L().includes('class="dlg')&&L().includes('Орвин')&&L().includes('<i>П</i>'));
 const goTo=n=>{while(run('UI.tour')<n)act('tournext')};
-chk('no spotlight, no bullet list',!L().includes('tv-spot')&&!L().includes('<li'));
-goTo(9);chk('hero step on hero tab',run('UI.tour')===9&&run('UI.tab')==='hero');chk('hero step text',L().replace(/<[^>]+>/g,'').includes('растёт'));
-goTo(10);chk('settings step on home',run('UI.tab')==='home');goTo(11);chk('tour switches to wallet tab',run('UI.tab')==='wallet');chk('spotlight on target, dialog on top',L().includes('tv-spot')&&L().includes('dlg top'));
-act('tourprev');chk('prev works',run('UI.tour')===10);
-goTo(12);chk('last step reached',run('UI.tour')===12);
+chk('short tour: 4 steps',run('TOURS.length')===4);
+goTo(1);chk('second step: record buttons',L().replace(/<[^>]+>/g,'').includes('Трата'));
+act('tourprev');chk('prev works',run('UI.tour')===0);
+goTo(3);chk('last step reached',run('UI.tour')===3&&L().replace(/<[^>]+>/g,'').includes('Готово'));
 act('tournext');chk('tour finished',run('UI.tour')===null&&L()===''&&run('S.tourSeen')===true&&run('UI.tab')==='home');
 run(`UI.tab='home';render()`);
 run(`UI.tab='home';render()`);
@@ -93,4 +92,5 @@ act('calmtoggle');chk('calm toggles off',run('S.calm')===false);
 act('add');run(`UI.F.more=true;renderSheet()`);chk('yesterday chip shown',els['#layer'].innerHTML.includes('data-act="dayset"'));
 act('dayset','1');chk('yesterday sets date',run('UI.F.date')===run(`addDays(today(),-1)`));
 console.log(bad?bad+' FAILED':'UI OK');process.exit(bad?1:0);
+
 
