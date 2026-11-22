@@ -20,7 +20,7 @@ act('add');chk('repeat chips on add sheet',els['#layer'].innerHTML.includes('dat
 act('rep','0');chk('rep fills cat, amount, account, note',run('UI.F.cat')==='cafe'&&run('UI.F.amount')==='1500'&&run('UI.F.acc')==='b'&&run('UI.F.note')==='кофе');
 run(`UI.pct=curPct()`);const n0=run('S.tx.length');run('saveTxForm()');chk('saves repeated entry',run('S.tx.length')===n0+1&&run('S.tx[S.tx.length-1].amount')===1500);
 // fx modes
-chk('fx default full',run('fxMode()')==='full');
+chk('fx default soft for new players',run('fxMode()')==='soft');
 act('fx','soft');chk('fx soft stored',run('S.fx')==='soft'&&run('fxMode()')==='soft');
 act('fx','off');chk('fx off',run('fxMode()')==='off');
 act('fx','bogus');chk('fx bogus falls back to full',run('S.fx')==='full');

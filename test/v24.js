@@ -17,7 +17,7 @@ chk('fresh home: first-step hint',hh.includes('Запиши первую опе�
 // после первой записи появляются сегодня и герой
 run("addTx({type:'exp',amount:1000,cat:'food',acc:'a'});render()");hh=app();
 chk('after first record: today + hero strip',hh.includes('<h2>Сегодня')&&hh.includes('herostrip'));
-chk('daily allowance on bank card',hh.includes('Можно тратить в день'));
+chk('daily allowance on bank card',hh.includes('Осталось на сегодня')||hh.includes('Сегодня сверх плана')||hh.includes('Можно тратить в день'));
 // блок «Внимание» только когда есть что показать
 chk('no attention when all calm',!hh.includes('t-attn'));
 run("S.pro.push({id:'p1',type:'exp',cat:'food',acc:'a',amount:500000,date:'2026-11-11',note:'',rec:'none',st:'wait',fact:null,c:'2026-11-01',u:1});render()");

@@ -18,7 +18,7 @@ run("NOW='2026-11-13'");run("visitTick()");chk('3 days in a row',run("S.visit.co
 run("NOW='2026-11-16'");chk('missed days: view 0 before visit',run("visitView().count")===0);
 run("visitTick()");chk('after gap: restart at 1, best kept',run("S.visit.count")===1&&run("S.visit.best")===3&&run("S.visit.total")===4);
 chk('merge: newer visit wins, best/total max',run("mergeStates({epoch:'e',savedAt:5,visit:{count:5,last:'2026-11-16',best:5,total:9}},{epoch:'e',savedAt:9,visit:{count:1,last:'2026-11-10',best:3,total:4}}).visit.count")===5&&run("mergeStates({epoch:'e',savedAt:5,visit:{count:5,last:'2026-11-16',best:5,total:9}},{epoch:'e',savedAt:9,visit:{count:1,last:'2026-11-10',best:3,total:4}}).visit.total")===9);
-chk('camp card shows visit streak',(run("heroCard(true)")).includes('Заходов подряд'));
+chk('camp card shows title line, not visit counter',(run("heroCard(true)")).includes('Титул')&&!(run("heroCard(true)")).includes('Заходов подряд'));
 run("S.onboarded=false;UI.form={name:'',cash:'',card:''}");
 act('setcls','mage');act('setskin','2');
 chk('onboarding: hero picked',run("S.hero.cls")==='mage'&&run("S.hero.skin")===2);

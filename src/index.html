@@ -920,6 +920,7 @@ body.calm .glints,body.calm .bankbig.tz1{animation:none}body.calm .glints{displa
 @media (prefers-reduced-motion:reduce){.glints{display:none}.bankbig.tz1{animation:none}}
 .dplan{margin:2px 0 12px}.dpt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;white-space:nowrap;color:#c9bfe6;margin-bottom:6px}.dpt b{color:#efe6ff}
 .dpb{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.dpb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#5ad17a;transition:width .4s}.dpb i.y{background:#ffb43a}.dpb i.r{background:#ff6a6a}
+.tleft{margin:8px 0 2px}.tleft .dpb{height:8px;margin:4px 0 2px}
 .dpn{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.35}.dpn .dpi{font-size:20px}.dpn span span{opacity:.85}
 
 /* v0.59 пиксельные иконки нижнего меню */
@@ -993,7 +994,7 @@ const ACC_TYPES={cash:['Наличные','💵'],card:['Карта','💳'],ban
 
 function defaults(){return{payday:null,hide:{},epoch:'',del:{},v:1,name:'Странник',onboarded:false,accounts:[],customCats:[],tx:[],mand:[],paid:{},equip:{},xp:0,
   streak:{count:0,last:null,freezes:1,best:0},visit:{count:0,last:null,best:0,total:0},limits:{},noSpend:{},dayRec:{},lastAcc:null,
-  goals:[],dayGoal:{},quest:{},questAll:false,questInit:false,tourSeen:false,tourV:2,questHidden:false,lastBackup:null,ach:{},pet:{food:2,xp:0,fedOn:null,name:'Желе',kind:'slime'},sound:{sfx:true,music:false,vol:0.6},calm:false,fx:'full',rules:{},histM:0,histHide:false,pro:[],hero:{race:'human',cls:'warrior'},petBox:{}}}
+  goals:[],dayGoal:{},quest:{},questAll:false,questInit:false,tourSeen:false,tourV:2,questHidden:false,lastBackup:null,ach:{},pet:{food:2,xp:0,fedOn:null,name:'Желе',kind:'slime'},remind:{on:true,h:21},botSeen:[],sound:{sfx:true,music:false,vol:0.6},calm:false,fx:'soft',rules:{},histM:0,histHide:false,pro:[],hero:{race:'human',cls:'warrior'},petBox:{}}}
 let S=defaults();
 let saveFailed=false;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defaults();
@@ -1006,7 +1007,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r
   /* новое обучение 0.43: показать один раз всем */
   if((o.tourV||0)<2&&r2.onboarded){r2.tourSeen=false;r2.tourV=2}
   return r2}}catch(e){}return defaults()}
-function save(){try{S.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S));saveFailed=false}catch(e){saveFailed=true}cloudPush()}
+function save(){try{S.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S));saveFailed=false}catch(e){saveFailed=true}cloudPush();try{botSync()}catch(e){}}
 /* Облако Telegram: данные привязаны к аккаунту Telegram. Режем JSON на куски по 3000 символов (лимит значения 4096). */
 const CCH=3000;let cloudTimer=null,cloudN=0;
 function tgCloud(){try{const w=window.Telegram&&window.Telegram.WebApp;return(w&&w.CloudStorage&&w.initData)?w.CloudStorage:null}catch(e){return null}}
@@ -1368,6 +1369,9 @@ function rankOf(n){let r=0;RANKS.forEach((q,i)=>{if(n>=q[1])r=i});return r}
 function letInit(){if(S.rank==null)S.rank=rankOf(recCount())}
 function letTick(){letInit();const n=recCount();if(n>0&&n%10===0){petFood(1);say('Каждая 10-я запись: +1 корм компаньону')}
   const r=rankOf(n);if(r>S.rank){S.rank=r;gainXp(25*r,'Сундук летописца');petFood(3);say('Новый титул: '+RANKS[r][0]+'! Сундук: +3 корма и +'+(25*r)+' XP')}}
+function letLine(){const n=recCount(),r=rankOf(n),nx=RANKS[r+1];
+  return '<button class="growbtn" data-act="letopen">📜 Титул «'+RANKS[r][0]+'»'+(nx?' · до «'+nx[0]+'» '+(nx[1]-n)+' '+plural(nx[1]-n,['запись','записи','записей']):'')+' ›</button>'}
+function sheetLet(){return shHead('Летопись героя')+letCard()}
 function letCard(){const n=recCount(),r=rankOf(n),nx=RANKS[r+1],sc=(S.streak&&S.streak.count)||0,sv=streakView(),act=(sv.state==='ok'||sv.state==='wait');
   const pct=nx?Math.round((n-RANKS[r][1])/(nx[1]-RANKS[r][1])*100):100,mult=act?(sc>=30?2:sc>=7?1.5:1):1,to10=10-n%10;
   const dots=RANKS.map((q,i)=>'<div class="lrk'+(i<=r?' on':'')+(i===r?' now':'')+'"><i>'+(i<=r?'✓':'')+'</i><span>'+q[0].split(' ')[0]+'</span><small>'+q[1]+'</small></div>').join('');
@@ -1855,6 +1859,32 @@ function dayPlan(){if(S.noDayPlan)return '';const f=forecast();if(f.state==='bro
   return '<div class="dplan"><div class="dpt"><span>Дневной план</span><span><b>'+fmt(spent)+'</b> из '+fmt(base)+' · '+(pct>999?'999+':pct)+'%</span></div><div class="dpb"><i class="'+col+'" style="width:'+Math.min(100,pct)+'%"></i></div>'
    +(t1?'<div class="dpn"><span class="dpi">'+ic+'</span><span><b>'+t1+'</b><br><span>'+t2+'</span></span></div>':'')+'</div>'}
 
+/* Одна цифра на главной: сколько ещё можно потратить сегодня (вместо «можно в день» + дневного плана) */
+function todayLeft(){if(S.noDayPlan)return '';const f=forecast();if(f.state==='broke'||!(f.days>0))return '';const t=today();
+  const spent=S.tx.filter(x=>x.type==='exp'&&x.date===t&&!x.mid&&!x.auto&&!x.hist).reduce((q,x)=>q+x.amount,0);
+  const base=Math.floor((f.bank+spent)/f.days);if(!(base>0))return '';
+  const left=base-spent,pct=Math.round(spent/base*100),col=pct>100?'r':pct>70?'y':'g';
+  const tmr=f.days>1?Math.max(0,Math.floor(f.bank/(f.days-1))):null,to=f.pay?'до зарплаты':'до '+fmtDate(f.until);
+  const sub=left<0?'Сверх плана на '+fmt(-left)+'.'+(tmr!=null?' Завтра можно '+fmt(tmr)+', чтобы дотянуть '+to+'.':'')
+    :(spent>0?'Потрачено '+fmt(spent)+' из '+fmt(base)+' · ':'План на день '+fmt(base)+' · ')+to;
+  return '<div class="tleft"><div class="catrow dayrow"><span>'+(left<0?'Сегодня сверх плана':'Осталось на сегодня')+hq('dplan')+'</span><span class="amt'+(left<0?' neg':'')+'">'+fmtDt(Math.abs(left))+'</span></div>'
+   +'<div class="dpb"><i class="'+col+'" style="width:'+Math.min(100,pct)+'%"></i></div><p class="sub dayto">'+sub+'</p></div>'}
+/* Итог недели: по воскресеньям — текущая неделя, в понедельник и вторник — прошедшая */
+const wkStart=d=>{const w=(parseD(d).getDay()+6)%7;return addDays(d,-w)};
+function wkKey(){const t=today(),w=(parseD(t).getDay()+6)%7;if(w===6)return wkStart(t);if(w<=1)return addDays(wkStart(t),-7);return null}
+function wkStats(st){const en=addDays(st,6),tx=S.tx.filter(x=>x.date>=st&&x.date<=en&&!x.hist&&x.type!=='tr');const ex=tx.filter(x=>x.type==='exp');
+  const by={};ex.forEach(x=>{by[x.cat]=(by[x.cat]||0)+x.amount});const top=Object.keys(by).map(k=>[k,by[k]]).sort((a,b)=>b[1]-a[1])[0]||null;
+  return{spent:ex.reduce((q,x)=>q+x.amount,0),recs:tx.filter(x=>!x.auto).length,days:new Set(tx.map(x=>x.date)).size,top:top}}
+function weekCard(){const st=wkKey();if(!st||S.wkSeen===st)return '';const a=wkStats(st);if(a.recs<3)return '';const b=wkStats(addDays(st,-7)),en=addDays(st,6);
+  const d=b.spent>0?Math.round((a.spent-b.spent)/b.spent*100):null;
+  const cmp=d==null?'':d<=-3?'<span class="pos">на '+(-d)+'% меньше</span>, чем неделей раньше':d>=3?'<span class="neg">на '+d+'% больше</span>, чем неделей раньше':'почти как неделей раньше';
+  const tc=a.top?catInfo(a.top[0]):null;
+  return '<section class="card wkc" id="t-week"><h2>🗓 Итог недели · '+(st.slice(5,7)===en.slice(5,7)&&!isEn()?parseD(st).getDate()+'–'+fmtDate(en):fmtDate(st)+' – '+fmtDate(en))+'</h2>'
+   +'<div class="catrow dayrow"><span>Потрачено</span><span class="amt">'+fmtDt(a.spent)+'</span></div>'+(cmp?'<p class="sub dayto">'+cmp+'</p>':'')
+   +(tc?'<div class="catrow"><span>Больше всего</span><span>'+tc.icon+' '+esc(tc.name)+' · '+fmt(a.top[1])+'</span></div>':'')
+   +'<div class="catrow"><span>Записей</span><span>'+a.recs+' · '+a.days+' '+plural(a.days,['день','дня','дней'])+' из 7</span></div>'
+   +'<button class="btn ghost small" style="margin-top:10px" data-act="wkseen" data-v="'+st+'">Понятно</button></section>'}
+
 /* ---------- пророчества: ожидаемые доходы и расходы, сверка с жизнью ---------- */
 const proList=()=>S.pro||(S.pro=[]);
 const proWait=()=>proList().filter(p=>p.st==='wait').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
@@ -2293,7 +2323,7 @@ function heroCard(full){const lv=levelInfo(S.xp),sv=streakView();
     +'<div class="lvl">Уровень <span class="n">'+lv.L+'</span></div><div class="name">'+esc(S.name)+'</div>'
     +'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.cur+'"><i style="width:'+Math.round(lv.cur/lv.need*100)+'%"></i></div>'
     +'<div class="xpline">'+(lv.need-lv.cur)+' XP до '+(lv.L+1)+' ур.</div>'
-    +'<div class="streak"><span class="ic">'+flame(3)+'<span>'+esc(full?stTxt:(sv.state==='ok'||sv.state==='wait')?sv.count+' '+plural(sv.count,['день','дня','дней'])+' подряд':'Серия: запиши что-нибудь')+'</span></span>'+(full?'<span class="ic">'+snow(3)+'<span>Заморозки: '+S.streak.freezes+' из 3</span></span><span class="ic">📅<span>Заходов подряд: '+visitView().count+'</span></span>':'')+'</div>'
+    +'<div class="streak"><span class="ic">'+flame(3)+'<span>'+esc(full?stTxt:(sv.state==='ok'||sv.state==='wait')?sv.count+' '+plural(sv.count,['день','дня','дней'])+' подряд':'Серия: запиши что-нибудь')+'</span></span>'+(full?'<span class="ic">'+snow(3)+'<span>Заморозки: '+S.streak.freezes+' из 3</span></span>':'')+'</div>'+(full?letLine():'')
     +(full?'':'<div class="hgo">Лагерь ›</div>')+'</div>'+(full?'<div class="herobtns"><button class="btn ghost small" data-act="gear">🎒 Инвентарь</button><button class="btn ghost small" data-act="look">Облик</button><button class="btn ghost small" data-act="ach">Достижения</button></div>':'')+'</section>'}
 function sheetCamp(){const lv=levelInfo(S.xp),nx=nextUnlock(lv.L);
   return shHead('Лагерь героя')+heroCard(true)+((nx&&!S.calm)?'<p class="note">Дальше: '+esc(nx.n)+', '+nx.l+' ур.</p>':'')+(S.calm?'':petCard()+questCard())}
@@ -2345,7 +2375,7 @@ function viewPlan(){return scene('plan','План','Башня предсказ�
   +hb('w_mand','<section class="card" id="t-mand"><h2>Обязательные платежи'+hq('mand')+'</h2>'+(S.mand.filter(m=>!m.debt).length?'<div class="list">'+S.mand.filter(m=>!m.debt).map(m=>'<div>'+mandRow(m,false)+payBtns(m,mandStatus(m),'<button class="btn ghost small" data-act="mandedit" data-v="'+m.id+'" aria-label="Изменить">✎</button>')+'</div>').join('')+'</div>':'<p class="note">Аренда, интернет, подписки.</p>')
     +'<button class="btn ghost" style="margin-top:10px;width:100%" data-act="mandnew">Добавить платёж</button></section>')}
 function viewHero(){return scene('hero','Герой','Лагерь у костра',fmtDate(today()))
-  +heroCard(true)+hb('w_let',letCard())+(S.calm?'':petCard())+(S.calm?'':hb('quest',questCard()))+hb('w_chr',chronicleCard())+backupCard()}
+  +heroCard(true)+(S.calm?'':petCard())+(S.calm?'':hb('quest',questCard()))+hb('w_chr',chronicleCard())+backupCard()}
 function heroStrip(){const lv=levelInfo(S.xp),sv=streakView();
   const days=(sv.state==='ok'||sv.state==='wait')?sv.count+' '+plural(sv.count,['день','дня','дней'])+' подряд':'Серия: запиши что-нибудь';
   return '<section class="card herostrip" data-act="tab" data-v="hero" role="button" tabindex="0" aria-label="Открыть героя"><div class="hs-art">'+heroAvatar()+'</div><div class="hs-info"><div class="hs-top"><b>'+esc(S.name)+'</b><span>Уровень '+lv.L+'</span></div>'
@@ -2380,15 +2410,15 @@ function viewHome(){
   const upd=UI.upd?'<section class="card updc"><p>Вышла новая версия '+esc(UI.upd)+'.</p><button class="btn small" data-act="reload">Обновить</button></section>':'';
   const fc=forecast(),perDay=(fc.state!=='broke'&&fc.perDay>0)?'<div class="catrow dayrow"><span>Можно тратить в день</span><span class="amt">'+fmtDt(fc.perDay)+'</span></div><p class="sub dayto">до '+fmtDate(fc.until)+(fc.pay?', до зарплаты':'')+'</p>':'';
   const fresh=!S.tx.length;
-  const tl=S.noTier?0:tierOf(bn);
+  const tl=S.noTier?0:tierOf(bn);const tlb=todayLeft();
   return scene('home','Хроника Монет','Лагерь у костра','',musicBtn()+mailBtn()+gearBtn())+upd+repCard()
-  +'<section class="card tcard t'+tl+'" id="t-free"><div class="label">Банк сейчас'+hq('bank')+tierChip(tl,bn)+'</div>'+bankBig(bn,tl)+after+perDay+(fsub?'<p class="sub">'+esc(fsub)+'</p>':'')+'</section>'
+  +'<section class="card tcard t'+tl+'" id="t-free"><div class="label">Банк сейчас'+hq('bank')+'</div>'+bankBig(bn,tl)+(tlb||perDay)+after+(fsub?'<p class="sub">'+esc(fsub)+'</p>':'')+'</section>'
   +'<section class="card logc" id="t-log"><div class="logbtns"><button class="btn big exp" data-act="add" data-v="exp"><span class="bi">−</span>Трата</button><button class="btn big inc" data-act="add" data-v="inc"><span class="bi">+</span>Доход</button></div>'
     +(fresh?'<p class="sub">Запиши первую операцию.</p>':quick)+undo
     +(fresh||hasExp||S.tx.some(x=>x.date===today())?'':'<button class="btn ghost" style="margin-top:12px;width:100%" data-act="nospend"'+((nsDone||hasExp)?' disabled':'')+'>'+(nsDone?'День засчитан: трат не было':hasExp?'Сегодня уже есть траты':'Сегодня трат не было')+'</button>')+'</section>'
-  +hb('home_lim',limitsCard(true))+hb('attn',attnCard())
+  +weekCard()+hb('home_lim',limitsCard(true))+hb('attn',attnCard())
   +(S.tx.some(isUncat)?'<button class="fc on" style="align-self:flex-start;margin:0 0 10px" data-act="fixcat">❔ Без категории: '+S.tx.filter(isUncat).length+' · разобрать</button>':'')
-  +(fresh?'':hb('today','<section class="card"><h2>Сегодня'+(hasExp?': '+fmt(tsum):'')+hq('today')+'</h2>'+autoNotice()+dayPlan()+today_+'</section>')+hb('hero',heroStrip()))}
+  +(fresh?'':hb('today','<section class="card"><h2>Сегодня'+(hasExp?': '+fmt(tsum):'')+hq('today')+'</h2>'+autoNotice()+today_+'</section>')+hb('hero',heroStrip()))}
 function sheetGrow(){const p=petInfo(),k=petKind(),P=petDef(k),pct=p.next?Math.round(p.cur/p.span*100):100,fd=(S.pet&&S.pet.food)||0;
   const cell=i=>i<=p.stage?'<div class="pst'+(i===p.stage?' now':'')+'"><div class="pimg">'+petImg(k,i,'happy',[74,84])+'</div><small>'+esc(P.st[i])+'</small></div>'
     :i===p.stage+1?'<div class="pst nextq"><div class="pimg"><span class="sil">'+petImg(k,i,'happy',[74,84])+'</span><b class="qmark">?</b></div><small>Секрет</small></div>'
@@ -2541,6 +2571,27 @@ function chronicleCard(){const st=lifeStats(),n=ACH.filter(a=>S.ach[a[0]]).lengt
 function pixURI(rows,pal){let o='';rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=pal[r[x]];if(c)o+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+c+'"/>'}});
   return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+rows[0].length+' '+rows.length+'" shape-rendering="crispEdges">'+o+'</svg>')+'")'}
 const APP_V='0.59.0';
+/* Сервер бота (bot/worker.js на Cloudflare). Пусто — запись через бота и напоминания выключены. */
+const BOT_API='';
+function tgInitData(){try{const w=window.Telegram&&window.Telegram.WebApp;return(w&&w.initData)||''}catch(e){return ''}}
+function lastRecDate(){let d='';S.tx.forEach(x=>{if(!x.auto&&x.type!=='tr'&&x.date>d)d=x.date});Object.keys(S.noSpend||{}).forEach(k=>{if(k>d)d=k});return d}
+function botGuessCat(note,type){const n=(note||'').toLowerCase().trim();if(!n)return null;
+  for(let i=S.tx.length-1;i>=0;i--){const x=S.tx[i];if(x.type===type&&x.cat&&x.cat!=='none'&&(x.note||'').toLowerCase().trim()===n)return x.cat}
+  const c=catsFor(type).find(c=>c.name&&(n.startsWith(c.name.toLowerCase())||c.name.toLowerCase().startsWith(n)));return c?c.id:null}
+function botImport(items){S.botSeen=S.botSeen||[];const seen=new Set(S.botSeen);
+  const acc=(S.defAcc&&S.accounts.find(a=>a.id===S.defAcc))?S.defAcc:((S.accounts.find(a=>a.id===S.lastAcc)||S.accounts[0]||{}).id);if(!acc)return 0;let n=0;
+  (items||[]).forEach(it=>{if(!it||!it.id||seen.has(it.id)||!(+it.amount>0)||(it.type!=='exp'&&it.type!=='inc'))return;
+    addTx({type:it.type,amount:Math.round(+it.amount),cat:botGuessCat(it.note,it.type),acc:acc,date:/^\d{4}-\d\d-\d\d$/.test(it.date||'')&&it.date<=today()?it.date:today(),note:String(it.note||'').slice(0,60)});
+    S.botSeen.push(it.id);seen.add(it.id);n++});
+  S.botSeen=S.botSeen.slice(-300);return n}
+let botBusy=false,botSent='',botAck=[];
+function botSync(force){try{if(!BOT_API||botBusy||!S.onboarded||!window.fetch)return;const id=tgInitData();if(!id)return;
+  const rm=S.remind||{on:true,h:21},last=lastRecDate(),key=last+'|'+rm.on+'|'+rm.h;if(!force&&key===botSent&&!botAck.length)return;botBusy=true;
+  const ack=botAck.slice();
+  fetch(BOT_API+'/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:id,tz:-new Date().getTimezoneOffset(),last:last,remind:rm,ack:ack})})
+   .then(r=>r.json()).then(j=>{botBusy=false;botSent=key;botAck=botAck.filter(x=>ack.indexOf(x)<0);const it=(j&&j.items)||[];if(!it.length)return;
+     const n=botImport(it);botAck=botAck.concat(it.map(x=>x.id));if(n){commit();toast('Из бота: '+n+' '+plural(n,['запись','записи','записей']))}setTimeout(()=>botSync(true),400)})
+   .catch(()=>{botBusy=false})}catch(e){botBusy=false}}
 let bgMode=null;
 function bgSync(){try{const el=document.getElementById('bgfx');if(!el)return;const m=fxMode();if(m===bgMode&&el.childNodes.length)return;bgMode=m;el.innerHTML='';
   if(m==='off')return;
@@ -2664,7 +2715,8 @@ function sheetTx(){const x=S.tx.find(t=>t.id===UI.sheet.id);if(!x)return shHead(
 const HINTS={
  let:['Летопись героя','Счётчик твоих записей. Чем больше записей, тем выше титул: Писарь, Книжник, Хранитель свитков, Архивариус, Легенда хроник.','За каждый новый титул — сундук. Серия дней подряд увеличивает опыт за записи, а каждая 10-я запись кормит компаньона.'],
  lim:['Лимиты','Сколько ты готов потратить на категорию за месяц.','Полоска тает с каждой тратой: зелёная — всё хорошо, жёлтая — осталось меньше четверти, красная — лимит пробит. Нажми на лимит, чтобы изменить его.'],
- bank:['Банк','Все твои деньги на картах и наличными. Деньги, отложенные на цели, сюда не входят.','Ниже две цифры: сколько останется после обязательных платежей этого месяца и сколько можно тратить в день до зарплаты.'],
+ bank:['Банк','Все твои деньги на картах и наличными. Деньги, отложенные на цели, сюда не входят.','Ниже — сколько ещё можно потратить сегодня, чтобы денег хватило до зарплаты, и сколько останется после обязательных платежей месяца.'],
+ dplan:['Осталось на сегодня','Сумма на день = деньги в банке, поделённые на дни до зарплаты (или до конца месяца). Обязательные платежи и автозаписи не считаются.','Сэкономил сегодня — завтра можно больше. Потратил больше — завтрашняя сумма станет меньше. Выключается в Настройках: «Дневной план».'],
  today:['Сегодня','Всё, что ты записал за сегодня.','Нажми «Трата» или «Доход», запись появится здесь.'],
  pro:['Пророчества','Заранее записываешь, что ждёшь: зарплату, платёж или покупку.','Когда день наступит, отметь, сбылось или нет. Так учишься точнее планировать.'],
  forecast:['Хватит ли денег','Показывает, хватит ли денег до зарплаты, если тратить как обычно.','Считается по твоим тратам за последний месяц.'],
@@ -2791,7 +2843,10 @@ function sheetData(){const f=UI.form;
   return shHead('Настройки')
    +grp('Профиль','<div class="field"><label for="dn">Имя героя</label><input id="dn" class="inp" data-f="name" maxlength="20" value="'+esc(f.name)+'"></div><div class="field"><label for="dp">Имя компаньона</label><input id="dp" class="inp" data-f="pet" maxlength="16" value="'+esc(f.pet)+'"></div><div class="field"><label for="dd">День зарплаты</label><input id="dd" class="inp" data-f="payday" inputmode="numeric" maxlength="2" value="'+esc(f.payday||'')+'" placeholder="число, пусто = конец месяца"></div><button class="btn small" data-act="namesave">Сохранить</button>')
    +grp('Синхронизация',tgCloud()?'<p class="sub" style="margin-top:0">Данные в облаке Telegram: видны на телефоне и в Telegram Desktop. '+(cloudErr?'<b style="color:var(--red,#e66)">Облако не отвечает: '+esc(cloudErr)+'</b> ':cloudOk?'Последняя запись в облако: '+new Date(cloudOk).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'.':'В облако ещё ничего не записано.')+'</p><button class="btn ghost small" style="margin-top:8px" data-act="syncnow">Сверить сейчас</button>':'<p class="sub" style="margin-top:0">Приложение открыто не через Telegram, поэтому данные лежат только на этом устройстве. Чтобы всё совпадало с телефоном, открой бота в Telegram Desktop. Перенести вручную можно через «Сделать копию» и «Восстановить».</p>')
-   +grp('Удобство','<div class="field"><label for="dacc">Счёт по умолчанию</label><select id="dacc" class="inp" data-live="defacc"><option value="">Последний использованный</option>'+S.accounts.map(a=>'<option value="'+a.id+'"'+(S.defAcc===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><small class="sub">Сразу стоит в окне «Трата» и «Доход».</small></div>'+sw('dplantoggle',!S.noDayPlan,'Дневной план','сколько из суммы на день уже потрачено')+sw('lefty',S.lefty,'Я левша','свайп и кнопки «скрыть» под левую руку')+sw('calmtoggle',S.calm,'Спокойный режим','без анимаций, звуков и игровых окон')
+   +grp('Бот Telegram','<p class="sub" style="margin-top:0">Пиши траты прямо боту: «кофе 1200», «вчера такси 2500», «+250000 зарплата». Записи появятся здесь при открытии.'+(BOT_API?'':' <b>Пока не подключено: нужен сервер бота.</b>')+'</p>'
+     +sw('remindtoggle',(S.remind||{}).on,'Напоминание вечером','бот напишет, если за день нет ни одной записи')
+     +((S.remind||{}).on?'<div class="fchips" style="margin-top:6px">'+[19,20,21,22,23].map(h=>'<button class="fc'+((S.remind||{}).h===h?' on':'')+'" data-act="remindh" data-v="'+h+'">'+h+':00</button>').join('')+'</div>':''))
+   +grp('Удобство','<div class="field"><label for="dacc">Счёт по умолчанию</label><select id="dacc" class="inp" data-live="defacc"><option value="">Последний использованный</option>'+S.accounts.map(a=>'<option value="'+a.id+'"'+(S.defAcc===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><small class="sub">Сразу стоит в окне «Трата» и «Доход».</small></div>'+sw('dplantoggle',!S.noDayPlan,'Дневной план','«Осталось на сегодня» на главной')+sw('lefty',S.lefty,'Я левша','свайп и кнопки «скрыть» под левую руку')+sw('calmtoggle',S.calm,'Спокойный режим','без анимаций, звуков и игровых окон')
      +'<div class="sseg" role="radiogroup" aria-label="Эффекты при записи"><span class="segl">Эффекты при записи</span><div class="segb">'+[['full','Полные'],['soft','Мягкие'],['off','Выкл']].map(k=>'<button class="'+(fxv===k[0]?'on':'')+'" role="radio" aria-checked="'+(fxv===k[0])+'" data-act="fx" data-v="'+k[0]+'">'+k[1]+'</button>').join('')+'</div></div>')
    +(isDesk()?grp('Экран','<div class="sseg"><span class="segl">Масштаб на компьютере</span><div class="zoomrow"><button class="btn ghost small" data-act="zoom" data-v="-" aria-label="Мельче">−</button><b class="zv">'+Math.round(curZoom()*100)+'%</b><button class="btn ghost small" data-act="zoom" data-v="+" aria-label="Крупнее">+</button><button class="btn ghost small'+(S.uiZoom>0?'':' on')+'" data-act="zoom" data-v="auto">Авто</button></div></div><small class="sub">Авто подбирает размер под монитор. Настройка только для этого компьютера.</small>'):'')
    +grp('Казна',sw('tiertoggle',!S.noTier,'Уровни казны','число в банке становится бронзовым, серебряным, золотым')
@@ -2922,7 +2977,7 @@ function sheetAch(){const n=ACH.filter(a=>S.ach[a[0]]).length;
 function renderSheet(){const L=$('#layer');const sh=UI.sheet;
   try{document.body.classList.toggle('lock',!!sh);document.documentElement.classList.toggle('lock',!!sh)}catch(e){}
   if(!sh){L.innerHTML='';UI.lastSheetKind=null;return}
-  const body={hint:sheetHint,fixcat:sheetFix,add:sheetAdd,tx:sheetTx,acc:sheetAcc,mand:sheetMand,pro:sheetPro,prores:sheetProRes,prorep:sheetProRep,gear:sheetGear,attn:sheetAttn,dadv:sheetDadv,news:sheetNews,petgrow:sheetGrow,limit:sheetLimit,lvl:sheetLvl,onboard:sheetOnboard,data:sheetData,limpick:sheetLimPick,report:sheetReport,look:sheetLook,pets:sheetPets,syncask:sheetSyncAsk,conv:sheetConv,ach:sheetAch,goal:sheetGoal,gdet:sheetGdet,contrib:sheetContrib,buy:sheetBuy,imp:sheetImp,camp:sheetCamp,ai:sheetAi}[sh.kind]();
+  const body={hint:sheetHint,fixcat:sheetFix,add:sheetAdd,tx:sheetTx,acc:sheetAcc,mand:sheetMand,pro:sheetPro,prores:sheetProRes,prorep:sheetProRep,gear:sheetGear,attn:sheetAttn,dadv:sheetDadv,news:sheetNews,petgrow:sheetGrow,limit:sheetLimit,lvl:sheetLvl,onboard:sheetOnboard,data:sheetData,limpick:sheetLimPick,report:sheetReport,look:sheetLook,pets:sheetPets,syncask:sheetSyncAsk,conv:sheetConv,ach:sheetAch,goal:sheetGoal,gdet:sheetGdet,contrib:sheetContrib,buy:sheetBuy,imp:sheetImp,camp:sheetCamp,let:sheetLet,ai:sheetAi}[sh.kind]();
   const lock=sh.kind==='lvl'||sh.kind==='onboard'||sh.kind==='syncask';
   let fresh=false;try{fresh=!S.calm&&(!L.firstChild||!!(L.querySelector('.scrim.closing')))}catch(e){}
   const kbf=sh.kind==='add'&&UI.focus;
@@ -3054,7 +3109,7 @@ function act(a,el){const v=el.dataset.v;
     case 'attngo':UI.sheet=null;UI.tab='plan';render();renderSheet();window.scrollTo(0,0);break;
     case 'tab':UI.tab=v;render();window.scrollTo(0,0);break;
     case 'add':UI.F=newF(v==='inc'?'inc':'exp');openSheet('add');break;
-    case 'camp':openSheet('camp');break;
+    case 'letopen':openSheet('let');break;case 'camp':openSheet('camp');break;
     case 'reload':try{location.href=location.pathname+'?v='+encodeURIComponent(UI.upd||'')+'&t='+Date.now()}catch(e){}break;
     case 'quick':{const tx=quickAdd(+v);if(tx){const c=catInfo(tx.cat);UI.undo={id:tx.id,txt:(tx.note||c.name)+' · '+fmt(tx.amount)};
       clearTimeout(UI.undoT);UI.undoT=setTimeout(()=>{UI.undo=null;if(!UI.sheet&&UI.tab==='home')render()},9000);commit()}break}
@@ -3137,6 +3192,8 @@ function act(a,el){const v=el.dataset.v;
     case 'mandsave':saveMand();break;
     case 'mauto':UI.form.auto=!UI.form.auto;keepScroll(renderSheet);break;
     case 'autoundo':{const a=(S.autoLog||[]).find(x=>x.tx===v);delTx(v);if(a){S.autoSkip[a.key]=1;S.autoLog=S.autoLog.filter(x=>x!==a)}toast('Автозапись отменена. Платёж можно оплатить вручную');commit();break}
+    case 'remindtoggle':S.remind=Object.assign({h:21},S.remind,{on:!(S.remind&&S.remind.on)});save();keepScroll(()=>{render();renderSheet()});break;
+    case 'remindh':S.remind=Object.assign({on:true},S.remind,{h:+v||21});save();keepScroll(()=>{render();renderSheet()});break;
     case 'dplantoggle':S.noDayPlan=!S.noDayPlan;save();keepScroll(()=>{render();renderSheet()});break;
     case 'tiertoggle':S.noTier=!S.noTier;S.tier=null;save();keepScroll(()=>{render();renderSheet()});break;
     case 'tiermode':S.tierMode=v;S.tier=null;save();keepScroll(()=>{render();renderSheet()});break;
@@ -3147,7 +3204,7 @@ function act(a,el){const v=el.dataset.v;
       if(!S.limits)S.limits={};if(UI.sheet.cat&&UI.sheet.cat!==f.cat)delete S.limits[UI.sheet.cat];S.limits[f.cat]=a;UI.sheet=null;toast('Лимит поставлен');commit();break}
     case 'limdel':if(S.limits&&UI.sheet&&UI.sheet.cat){delete S.limits[UI.sheet.cat]}UI.sheet=null;toast('Лимит убран');commit();break;
     case 'report':openReport(v);break;
-    case 'replater':S.repSeen=v;commit();break;
+    case 'wkseen':S.wkSeen=v;commit();break;case 'replater':S.repSeen=v;commit();break;
     case 'repshare':shareReport();break;
     case 'mdebt':UI.form.debt=v==='1';if(UI.form.debt&&UI.form.cat==='home')UI.form.cat='credit';renderSheet();break;
     case 'debtnew':openMand(null,true);break;
@@ -3255,7 +3312,7 @@ document.addEventListener('click',e=>{
   if(S.sound&&S.sound.music&&!SND.timer)musicSync();
   if(['music','sfxtoggle','musictoggle'].indexOf(el.dataset.act)<0){playSfx('tap');tgHaptic()}
   act(el.dataset.act,el)});
-document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&S.onboarded){const a=visitTick(),b=autoTick();if(a||b)commit()}}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&S.onboarded){botSync(true);const a=visitTick(),b=autoTick();if(a||b)commit()}}catch(e){}});
 document.addEventListener('visibilitychange',()=>{try{if(!SND.ctx)return;if(document.hidden)rz(SND.ctx.suspend());else if(S.sound&&(S.sound.music||S.sound.sfx))rz(SND.ctx.resume())}catch(e){}});
 try{['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))e.preventDefault();lt=t},{passive:false})}catch(e){}
@@ -3332,7 +3389,7 @@ function bootDots(){let on=false,rect=null;
   document.addEventListener('pointerdown',e=>{const d=e.target.closest&&e.target.closest('.tdots');if(!d)return;on=true;rect=d.getBoundingClientRect();},{passive:true});
   document.addEventListener('pointermove',e=>{if(on)pick(e.clientX)},{passive:true});
   const end=()=>{if(on){on=false;try{window.scrollTo(0,0)}catch(e){}}};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)}
-function boot(){try{const z=+localStorage.getItem('cc_zoom');if(z>0)document.documentElement.style.setProperty('--z',String(z))}catch(e){}bootKb();try{bootSwipe();bootDots();bootSeg()}catch(e){}tgInit();preloadLoc();S=load();try{document.documentElement.lang=S.lang||'ru';if(S.lang==='en'){trCompile();trNode(document.body)}bootI18n()}catch(e){}if(window.__cloudMerged){window.__cloudMerged=false;setTimeout(()=>cloudPush(true),300)}setTimeout(checkUpdate,1500);setTimeout(()=>fetchRates(),2500);try{swipeHint()}catch(e){}if(S.onboarded)syncQuest();UI.pct=curPct();UI.tab='home';render();
+function boot(){try{const z=+localStorage.getItem('cc_zoom');if(z>0)document.documentElement.style.setProperty('--z',String(z))}catch(e){}bootKb();try{bootSwipe();bootDots();bootSeg()}catch(e){}tgInit();preloadLoc();S=load();try{document.documentElement.lang=S.lang||'ru';if(S.lang==='en'){trCompile();trNode(document.body)}bootI18n()}catch(e){}if(window.__cloudMerged){window.__cloudMerged=false;setTimeout(()=>cloudPush(true),300)}setTimeout(checkUpdate,1500);setTimeout(()=>fetchRates(),2500);try{swipeHint()}catch(e){}if(S.onboarded)syncQuest();UI.pct=curPct();UI.tab='home';render();setTimeout(()=>botSync(true),2000);
   if(!S.onboarded){UI.form={name:S.name,cash:'',card:''};if(!S.lang)langPick();else startIntro()}else renderSheet();
   try{const z=+localStorage.getItem('cc_zoom');S.uiZoom=z>0?z:0;applyZoom()}catch(e){}
   if(S.onboarded){visitTick();letInit();const na=autoTick();checkAch();if(notes.length||na)commit();else save()}
