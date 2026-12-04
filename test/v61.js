@@ -41,6 +41,8 @@ run("S.tx=[];addTx({type:'exp',amount:700,cat:'food',acc:'b',note:'Кофе'});a
 {const tx=run("JSON.stringify(quickAdd(0))");chk('quick add uses default account',JSON.parse(tx).acc==='a')}
 // 0.61.1: сумма на день ровная — на 30 дней, не раздувается к концу месяца
 run("S=defaults();S.onboarded=true;S.tourSeen=true;S.payday=null;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:300000}];S.tx=[];NOW='2026-12-29'");
-chk('per day = bank/30 at month end',run("forecast().perDay")===10000);
+chk('per day = bank/30 at month end',run("forecast().perDay")===10000&&run("todayLeft()").includes('10'));
 run("NOW='2026-12-02'");chk('same at month start',run("forecast().perDay")===10000);
+// обновление: не зацикливается
+chk('update helper exists',run("typeof goVersion")==='function');
 console.log(bad?bad+' FAILED':'V61 OK');
