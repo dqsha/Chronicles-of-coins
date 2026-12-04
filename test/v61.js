@@ -34,4 +34,13 @@ run("S.calm=true");chk('plain goal row stays plain',!run("goalRow(S.goals[0])").
 // настройки: режим и вид сверху
 run("S.calm=false;openSheet('data')");const L=lay();
 chk('settings order: mode, look, home before profile',L.indexOf('Режим')<L.indexOf('Внешний вид')&&L.indexOf('Внешний вид')<L.indexOf('Профиль'));
+// 0.61.1: повтор той же вкладки не перерисовывает экран; быстрая трата — со счёта по умолчанию
+run("S.calm=false;UI.sheet=null;UI.tab='list';render()");els['#app'].innerHTML='MARK';act('tab','list');chk('same tab tap: no re-render',els['#app'].innerHTML==='MARK');
+act('tab','home');chk('other tab renders',els['#app'].innerHTML!=='MARK');
+run("S.tx=[];addTx({type:'exp',amount:700,cat:'food',acc:'b',note:'Кофе'});addTx({type:'exp',amount:700,cat:'food',acc:'b',note:'Кофе'});S.defAcc='a'");
+{const tx=run("JSON.stringify(quickAdd(0))");chk('quick add uses default account',JSON.parse(tx).acc==='a')}
+// 0.61.1: сумма на день ровная — на 30 дней, не раздувается к концу месяца
+run("S=defaults();S.onboarded=true;S.tourSeen=true;S.payday=null;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:300000}];S.tx=[];NOW='2026-12-29'");
+chk('per day = bank/30 at month end',run("forecast().perDay")===10000);
+run("NOW='2026-12-02'");chk('same at month start',run("forecast().perDay")===10000);
 console.log(bad?bad+' FAILED':'V61 OK');

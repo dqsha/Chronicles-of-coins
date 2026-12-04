@@ -15,7 +15,7 @@
 4. Settings → Variables and Secrets:
    - `BOT_TOKEN` — тип **Secret**, токен бота от @BotFather (вставляешь сам, никому не пересылаешь);
    - `WEBHOOK_SECRET` — тип Secret, любая длинная строка из букв и цифр (придумать);
-   - `APP_URL` — `https://dqsha.github.io/chronicles-of-coins/`;
+   - `APP_URL` — `https://dqsha.github.io/Chronicles-of-coins/` (буква C большая — адрес чувствителен к регистру);
    - `ALLOW_ORIGIN` — `https://dqsha.github.io`.
 5. Settings → Trigger events → Cron → `0 * * * *` (каждый час).
 6. Открыть в браузере `https://<адрес-воркера>/setup?key=<WEBHOOK_SECRET>` — должно ответить `"ok":true`. Бот подключён.

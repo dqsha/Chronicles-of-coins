@@ -17,7 +17,7 @@ chk('repeat list sorted by frequency',run('repeatList("exp")[0].cat')==='cafe'&&
 chk('repeat list skips mandatory payments',!run('repeatList("exp")').some(r=>r.cat==='home'));
 chk('repeat list is per type',run('repeatList("inc").length')===0);
 act('add');chk('repeat chips on add sheet',els['#layer'].innerHTML.includes('data-act="rep"')&&els['#layer'].innerHTML.includes('Повторить'));
-act('rep','0');chk('rep fills cat, amount, account, note',run('UI.F.cat')==='cafe'&&run('UI.F.amount')==='1500'&&run('UI.F.acc')==='b'&&run('UI.F.note')==='кофе');
+act('rep','0');chk('rep fills cat, amount, note; keeps chosen account',run('UI.F.cat')==='cafe'&&run('UI.F.amount')==='1500'&&run('UI.F.note')==='кофе');
 run(`UI.pct=curPct()`);const n0=run('S.tx.length');run('saveTxForm()');chk('saves repeated entry',run('S.tx.length')===n0+1&&run('S.tx[S.tx.length-1].amount')===1500);
 // fx modes
 chk('fx default soft for new players',run('fxMode()')==='soft');

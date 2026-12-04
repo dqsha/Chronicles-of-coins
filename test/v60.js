@@ -13,7 +13,7 @@ run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'К�
 run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:300000}];NOW='2026-11-22'");
 // одна цифра «осталось на сегодня»
 run("UI.tab='home';render()");let hh=app();
-chk('home: today-left line',hh.includes('Можно потратить сегодня')&&hh.includes('денег хватит до'));
+chk('home: today-left line',hh.includes('Можно потратить сегодня')&&hh.includes('денег хватит на месяц'));
 chk('home: no separate per-day row',!hh.includes('Можно тратить в день'));
 run("addTx({type:'exp',amount:1000,cat:'food',acc:'a'});render()");hh=app();
 chk('today card has no day plan dup',!hh.includes('class="dplan"'));
