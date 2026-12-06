@@ -1,0 +1,24 @@
+// 0.64: частые категории и список «Все»
+const fs=require('fs');const h=fs.readFileSync(process.argv[2],'utf8');
+const m=h.match(/<script>([\s\S]*?)<\/script>/);let bad=0;const chk=(n,c)=>{if(!c){bad++;console.log('FAIL',n)}else console.log('ok  ',n)};
+const src=m[1].replace(/try\{start\(\)\}catch\(e\)\{showFatal\(e\)\}\s*$/,'');
+const vm=require('vm');const els={};const mk=()=>({focus(){},innerHTML:'',classList:{add(){},remove(){},toggle(){}},dataset:{},style:{setProperty(){}},querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){}});
+const ctx={console,setTimeout,clearTimeout,clearInterval,setInterval:()=>1,localStorage:{getItem(){return null},setItem(){}},document:{body:mk(),documentElement:mk(),getElementById:i=>els[i]||(els[i]=mk()),querySelector:s=>els[s]||(els[s]=mk()),querySelectorAll:()=>[],addEventListener(){},createElement:()=>mk()},window:{addEventListener(){},scrollTo(){},matchMedia:()=>({matches:false})},Date,Math,JSON,Intl,Image:function(){},navigator:{},performance:{now:()=>0},requestAnimationFrame(){},fetch:undefined};
+ctx.window.document=ctx.document;ctx.self=ctx.window;vm.createContext(ctx);vm.runInContext(src,ctx);
+const run=c=>vm.runInContext(c,ctx);const app=()=>els['#app'].innerHTML,lay=()=>els['#layer'].innerHTML;
+const act=(a,v)=>{ctx.__el={dataset:{v},disabled:false};run(`act('${a}',__el)`)};
+const near=(a,b)=>Math.abs(a-b)<0.01;
+run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:100000}];NOW='2026-11-11'");
+run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:100000}];NOW='2026-12-07'");
+run("for(let i=0;i<5;i++)S.tx.push({id:'g'+i,type:'exp',amount:100,cat:'gift',acc:'a',date:'2026-12-0'+(i+1)})");
+act("add","exp");
+let L=lay();
+chk('8 cells: 7 frequent + All',(L.match(/class="cat [^"]*" data-act="cat"/g)||[]).length===7&&L.includes('data-act="allcats"'));
+chk('most used category first',L.indexOf('data-v="gift"')<L.indexOf('data-v="food"'));
+act('allcats');L=lay();
+chk('list opens with the rest + custom',L.includes('class="catlist"')&&L.includes('Своя категория'));
+const restId=run("catsFor('exp').map(c=>c.id).find(id=>!topCats('exp',catsFor('exp'),7,null).some(c=>c.id===id))");
+act('cat',restId);L=lay();
+chk('picking from list closes it',!L.includes('class="catlist"')&&run("UI.F.cat")===restId);
+chk('picked category stays visible in top',L.includes('class="cat on" data-act="cat" data-v="'+restId+'"'));
+console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);
