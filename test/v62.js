@@ -33,4 +33,5 @@ chk('path to 50 needs hundreds of feeds',run("petXpAt(50)")>400&&run("petXpAt(50
 chk('every level 2..50 gives a reward',[...Array(49)].every((_,i)=>run('lvlReward('+(i+2)+').length')>0));
 chk('chest on empty level gives food',(run("S.pet={food:0,xp:0,kind:'slime',v2:1,name:'Ж'};S.xp=xpAtLevel(14)-1;gainXp(1,'t');S.pet.food"))===3+run('chestFood(14)'));
 chk('weapon not in hero hands',!run('heroArt(50)').includes('-w'));
+run("S.equip={weapon:4,armor:3};delete S.equipV;S.xp=xpAtLevel(18)");chk('level 18 keeps level and gets all gear up to 18',run("levelInfo(S.xp).L")===18&&run("equippedTier('weapon',18)")===3&&run("equippedTier('armor',18)")===2&&run("hairOk(13,18)")===true);
 console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);
