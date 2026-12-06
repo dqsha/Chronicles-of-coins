@@ -83,10 +83,10 @@ chk('record buttons come before hero',h.indexOf('data-act="add"')<h.indexOf('cla
 chk('free money first',h.indexOf('id="t-free"')<h.indexOf('data-act="add"'));
 run("openSheet('camp')");chk('pet and quest visible normally in camp',els['#layer'].innerHTML.includes('id="t-pet"')&&els['#layer'].innerHTML.includes('id="t-quest"'));run('closeSheet()');
 act('data');act('calmtoggle');h=els['#app'].innerHTML;
-chk('calm hides pet quest and next item',!h.includes('id="t-pet"')&&!h.includes('id="t-quest"')&&!h.includes('Следующая вещь')&&!h.includes('mbtn'));
-chk('mode switch in settings',/data-act="modeset" data-v="plain"/.test(els['#layer'].innerHTML)&&/class="on" role="radio" data-act="modeset" data-v="plain"/.test(els['#layer'].innerHTML));
+chk('calm mode is gone: game stays on after render',run('S.calm')===false);
+chk('no mode switch, effects or lefty in settings',!/data-act="modeset"|data-act="fx"|data-act="lefty"|data-act="herohome"|data-act="remindtoggle"/.test(els['#layer'].innerHTML)&&/Текст и цвета/.test(els['#layer'].innerHTML));
 run(`UI.sheet=null;addTx({type:'exp',amount:10,cat:'food',acc:'a'});S.xp=xpAtLevel(5);gainXp(1,'t');`);run('commit()');
-chk('calm swallows level-up window',run('UI.pendingLvl')===null&&run('UI.sheet')===null);
+
 act('calmtoggle');chk('calm toggles off',run('S.calm')===false);
 // yesterday chip
 act('add');run(`UI.F.more=true;renderSheet()`);chk('yesterday chip shown',els['#layer'].innerHTML.includes('data-act="dayset"'));

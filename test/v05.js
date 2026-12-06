@@ -20,7 +20,7 @@ act('add');chk('repeat chips on add sheet',els['#layer'].innerHTML.includes('dat
 act('rep','0');chk('rep fills cat, amount, note; keeps chosen account',run('UI.F.cat')==='cafe'&&run('UI.F.amount')==='1500'&&run('UI.F.note')==='кофе');
 run(`UI.pct=curPct()`);const n0=run('S.tx.length');run('saveTxForm()');chk('saves repeated entry',run('S.tx.length')===n0+1&&run('S.tx[S.tx.length-1].amount')===1500);
 // fx modes
-chk('fx default soft for new players',run('fxMode()')==='soft');
+run('render()');chk('fx always full',run('fxMode()')==='full');
 act('fx','soft');chk('fx soft stored',run('S.fx')==='soft'&&run('fxMode()')==='soft');
 act('fx','off');chk('fx off',run('fxMode()')==='off');
 act('fx','bogus');chk('fx bogus falls back to full',run('S.fx')==='full');
@@ -35,5 +35,5 @@ run(`UI.fxJob={xp:10};runFx(null)`);chk('runFx safe without DOM animation',true)
 run(`const xa=S.xp;S.dayRec={};addTx({type:'exp',amount:10,cat:'cafe',acc:'a'});const d1=S.xp-xa;S.dayRec={};const xb=S.xp;addTx({type:'exp',amount:5000000,cat:'cafe',acc:'a'});chk2=[d1,S.xp-xb]`);
 chk('xp independent of amount',run('chk2[0]')===run('chk2[1]'));
 // settings sheet has fx buttons
-run(`UI.form={name:'',pet:'',import:'',err:''};openSheet('data')`);chk('settings has effects selector',els['#layer'].innerHTML.includes('data-act="fx"'));
+run(`UI.form={name:'',pet:'',import:'',err:''};openSheet('data')`);chk('settings has no effects selector',!els['#layer'].innerHTML.includes('data-act="fx"'));
 console.log(bad?bad+' FAILED':'V05 OK');process.exit(bad?1:0);
