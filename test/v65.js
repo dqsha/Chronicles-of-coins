@@ -11,7 +11,7 @@ const near=(a,b)=>Math.abs(a-b)<0.01;
 run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:100000}];NOW='2026-11-11'");
 run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:100000},{id:'b',name:'Наличные',type:'cash',bal0:5000}];NOW='2026-12-07'");
 const bal=()=>run("Math.round(totalBal())");run("UI.tab='home';render()");
-chk('home shows empty lend card',app().includes('id="t-lent"')&&app().includes('data-act="lendnew"'));
+chk('lend card collapsed by default',app().includes('id="t-lent"')&&!app().includes('data-act="lendnew"'));act('lenttoggle');chk('tap opens it with add button',app().includes('data-act="lendnew"'));
 act('lendnew');run("Object.assign(UI.form,{name:'Ерлан',amount:'20000',acc:'a'})");act('lendsave');
 chk('lend deducts from account',bal()===85000&&run("lendTotal()")===20000);
 chk('lend is not an expense',run("S.tx.filter(x=>x.type==='exp').length")===0);
