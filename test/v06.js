@@ -99,9 +99,9 @@ run(`UI.tab='home';S.tx=[];S.histHide=false;render()`);chk('home: no history car
 run(`S.histHide=true;render()`);chk('hide works',!els['#app'].innerHTML.includes('data-act="imphide"'));
 run(`UI.tab='wallet';render()`);chk('wallet always has import button',els['#app'].innerHTML.includes('data-act="imp"'));
 act('imp');chk('import sheet step 1',els['#layer'].innerHTML.includes('Выбрать файл выписки')&&els['#layer'].innerHTML.includes('только на этом телефоне'));
-act('impparse');chk('empty text shows error',els['#layer'].innerHTML.includes('Не нашёл операций'));
-run(`UI.form.text=__t`);act('impparse');chk('step 2 summary',els['#layer'].innerHTML.includes('Проверь список')&&els['#layer'].innerHTML.includes('Незнакомые места')&&els['#layer'].innerHTML.includes('data-act="impgo"'));
-act('imptoggle','tx');chk('toggle re-plans',els['#layer'].innerHTML.includes('Переводы людям: не считать'));
+act('impparse');chk('empty text shows error',els['#layer'].innerHTML.includes('Не нашёл записей'));
+run(`UI.form.text=__t`);act('impparse');chk('step 2 summary',els['#layer'].innerHTML.includes('Проверь список')&&els['#layer'].innerHTML.includes('Новые места')&&els['#layer'].innerHTML.includes('data-act="impgo"'));
+act('imptoggle','tx');chk('toggle re-plans',els['#layer'].innerHTML.includes('Переводы другим: пропустить'));
 act('impback');chk('back to step 1 keeps text',run('UI.form.text.length')>100);
 run(`S.tx=[];S.rules={};S.histM=0;UI.form.step=1;UI.pendingLvl=null`);act('impparse');act('impgo');
 chk('impgo closes sheet, shows stats, stores history',(run('UI.sheet')===null||run('UI.sheet.kind')==='lvl')&&run('UI.tab')==='stats'&&run('S.tx.filter(x=>x.hist).length')>10);

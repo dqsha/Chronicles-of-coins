@@ -47,7 +47,7 @@ run(`UI.tab='hero';render()`);chk('backup card appears',els['#app'].innerHTML.in
 act('copy');chk('copy sets lastBackup',run('S.lastBackup')==='2026-11-01');run('render()');
 chk('backup card gone after copy',!els['#app'].innerHTML.includes('Копия данных'));
 act('ach');chk('ach sheet',els['#layer'].innerHTML.includes('Открыто'));
-run(`UI.tab='hero';render()`);chk('chronicle card',els['#app'].innerHTML.includes('Сокровищница героя')&&els['#app'].innerHTML.includes('Достижения:'));
+run(`UI.tab='hero';render()`);chk('chronicle card',els['#app'].innerHTML.includes('Счета и баланс')&&els['#app'].innerHTML.includes('Достижения:'));
 // buy warning on insufficient funds + closed goal row
 run(`S.goals=[];const g=addGoal({name:'Мопед',icon:'🛵',target:500000});addContrib(g.id,1500);`);
 const gid2=run('S.goals[0].id');
@@ -61,7 +61,7 @@ chk('home scene has two flame frames',run('SCENES.home()').includes('class="f1"'
 
 // ---- companion ----
 run(`S=defaults();S.onboarded=true;S.accounts=[{id:'a',name:'Нал',type:'cash',bal0:1000}];S.tourSeen=true;NOW='2026-11-01';UI.tab='home';render()`);
-run("openSheet('camp')");chk('pet card in camp',els['#layer'].innerHTML.includes('Компаньон')&&els['#layer'].innerHTML.includes('Желе')&&els['#layer'].innerHTML.includes('Покормить'));chk('pet NOT on home',!els['#app'].innerHTML.includes('id="t-pet"'));
+run("openSheet('camp')");chk('pet card in camp',els['#layer'].innerHTML.includes('Питомец')&&els['#layer'].innerHTML.includes('Желе')&&els['#layer'].innerHTML.includes('Покормить'));chk('pet NOT on home',!els['#app'].innerHTML.includes('id="t-pet"'));
 act('feed');chk('feed uses food and sets mood',run('S.pet.food')===1&&run('S.pet.xp')===1&&run('petInfo().mood')==='happy');
 act('feed');act('feed');chk('cannot feed without food',run('S.pet.food')===0&&run('S.pet.xp')===2);
 run('renderSheet()');chk('feed button disabled with no food',els['#layer'].innerHTML.includes('data-act="feed" data-fast="1" disabled'));

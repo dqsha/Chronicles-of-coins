@@ -11,11 +11,11 @@ let bad=0;const chk=(n,c)=>{if(!c){bad++;console.log('FAIL',n)}else console.log(
 const act=(a,v)=>{ctx.__el={dataset:{v},disabled:false};run(`act('${a}',__el)`)};
 ctx.__t='';const T=t=>{ctx.__t=t;return run('trText(__t)')};
 run("S.lang='en';trCompile()");
-chk('exact',T('Банк сейчас')==='Bank now');
+chk('exact',T('У тебя сейчас')==='Bank now');
 chk('template with plural',T('5 дней подряд')==='5 days in a row'&&T('1 день подряд')==='1 day in a row');
 chk('money template',T('осталось оплатить 36 000 ₸')==='36 000 ₸ left to pay'||T('осталось оплатить 36 000 ₸').startsWith('36'));
 chk('parts with dot',T('Зарплата · Карта')==='Salary · Card');
-chk('fragments',/Enough until/.test(T('Хватит до 5 декабря. Держись в 1 000 ₸ в день.')));
+chk('fragments',/Enough until/.test(T('Хватит до 5 декабря — укладывайся в 1 000 ₸ в день.')));
 chk('user data kept',T('Магнум')==='Магнум');
 chk('raw tour',run("trRaw(TOURS[1].t)").includes('{r Expense}'));
 chk('plural en',run("plural(1,['день','дня','дней'])")==='день'&&run("plural(3,['день','дня','дней'])")==='дней');

@@ -13,22 +13,22 @@ run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'К�
 run("UI.tab='home';render()");let hh=app();
 chk('fresh home: bank + buttons',hh.includes('id="t-free"')&&hh.includes('data-act="add" data-v="exp"'));
 chk('fresh home: no today/hero/attention',!hh.includes('herostrip')&&!hh.includes('<h2>Сегодня')&&!hh.includes('t-attn'));
-chk('fresh home: first-step hint',hh.includes('Запиши первую операцию'));
+chk('fresh home: first-step hint',hh.includes('Запиши первую трату'));
 // после первой записи появляются сегодня и герой
 run("addTx({type:'exp',amount:1000,cat:'food',acc:'a'});render()");hh=app();
 chk('after first record: today + hero strip',hh.includes('<h2>Сегодня')&&hh.includes('herostrip'));
-chk('daily allowance on bank card',hh.includes('Можно потратить сегодня')||hh.includes('Сегодня сверх плана')||hh.includes('Можно тратить в день'));
+chk('daily allowance on bank card',hh.includes('Можно потратить сегодня')||hh.includes('Сегодня сверх плана')||hh.includes('Бюджет на день'));
 // блок «Внимание» только когда есть что показать
 chk('no attention when all calm',!hh.includes('t-attn'));
 run("S.pro.push({id:'p1',type:'exp',cat:'food',acc:'a',amount:500000,date:'2026-11-11',note:'',rec:'none',st:'wait',fact:null,c:'2026-11-01',u:1});render()");
-chk('attention card compact',app().includes('t-attn')&&app().includes('data-act="attn"')&&!app().includes('Ждут отметки ожидаемые'));act('attn');chk('attention sheet shows gap and due prophecy',lay().includes('Кассовый разрыв')&&lay().includes('Ждут отметки ожидаемые'));act('close');
+chk('attention card compact',app().includes('t-attn')&&app().includes('data-act="attn"')&&!app().includes('Ждут отметки'));act('attn');chk('attention sheet shows gap and due prophecy',lay().includes('уйдёшь в минус')&&lay().includes('Ждут отметки'));act('close');
 act('tab','plan');chk('attention button leads to plan',run('UI.tab')==='plan'&&app().includes('t-pro'));
 // группы вкладок
 chk('tab groups',run("tabGroup('stats')")==='list'&&run("tabGroup('wallet')")==='list'&&run("tabGroup('plan')")==='plan');
 run("UI.tab='stats';render()");chk('records switcher on stats, Анализ active',/class="on" data-act="tab" data-v="stats"/.test(app())&&app().includes('data-v="wallet"')&&app().includes('data-v="list"'));
 run("UI.tab='wallet';render()");chk('wallet is Счета',app().includes('Счета')&&app().includes('t-acc'));
 chk('bottom bar has 4 tabs in new order',['home','list','plan','hero'].every(t=>els['#tabbar'].innerHTML.includes('data-v="'+t+'"')));
-run("UI.tab='hero';render()");chk('hero tab has camp and chronicle, no duplicate settings',app().includes('Сокровищница героя')&&!app().includes('data-act="data"')&&app().includes('class="card hero"'));
+run("UI.tab='hero';render()");chk('hero tab has camp and chronicle, no duplicate settings',app().includes('Счета и баланс')&&!app().includes('data-act="data"')&&app().includes('class="card hero"'));
 // свайп по новым группам: из «Анализ» вправо в «План»
 run("S.lefty=false;UI.tab='stats'");chk('swipe from stats goes to plan',run("swipeTab(-100)")&&run("UI.tab")==='plan');
 console.log(bad?('FAILED '+bad):'ALL OK');process.exit(bad?1:0);

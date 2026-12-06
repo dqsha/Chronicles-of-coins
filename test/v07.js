@@ -15,7 +15,7 @@ S.tx.push({id:'m1',type:'exp',amount:300,cat:'food',acc:'a',to:null,date:'2026-1
 S.tx.push({id:'t1',type:'tr',amount:1000,cat:null,acc:'a',to:'b',date:'2026-11-10',note:'',mid:null,ts:10});`);
 const bal=()=>[run('accBal(S.accounts[0])'),run('accBal(S.accounts[1])')];
 const b0=bal();
-act('txopen','h2');chk('edit form shown for archive record',els['#layer'].innerHTML.includes('data-act="txsave"')&&els['#layer'].innerHTML.includes('data-act="ecat"')&&els['#layer'].innerHTML.includes('Из архива'));
+act('txopen','h2');chk('edit form shown for archive record',els['#layer'].innerHTML.includes('data-act="txsave"')&&els['#layer'].innerHTML.includes('data-act="ecat"')&&els['#layer'].innerHTML.includes('Из выписки'));
 chk('custom category button present',els['#layer'].innerHTML.includes('data-act="ecustomtoggle"'));
 chk('no similar chip when unique',!els['#layer'].innerHTML.includes('data-act="eall"'));
 // pick existing category
@@ -47,7 +47,7 @@ chk('archive account move keeps both balances',JSON.stringify(bal())===JSON.stri
 act('txopen','m1');run(`UI.E.amount='500'`);act('txsave');
 chk('manual record amount edit changes balance',Math.round(bal()[0]-b0[0])===-200);
 // validation
-act('txopen','m1');run(`UI.E.amount='0'`);act('txsave');chk('amount required',run('UI.E.err')==='Введите сумму'&&run('UI.sheet')!==null);
+act('txopen','m1');run(`UI.E.amount='0'`);act('txsave');chk('amount required',run('UI.E.err')==='Введи сумму'&&run('UI.sheet')!==null);
 run(`UI.E.amount='500';UI.E.date='2030-01-01'`);act('txsave');chk('future date rejected',run('UI.E.err').includes('будущем'));
 run(`UI.E.date='2026-11-09';UI.E.note='  батон  '`);act('txsave');chk('date and note saved',run(`S.tx.find(x=>x.id==='m1').date`)==='2026-11-09'&&run(`S.tx.find(x=>x.id==='m1').note`)==='батон');
 // transfers: still view+delete only
