@@ -1,5 +1,12 @@
 # Журнал изменений
 
+## 0.65.0 — 2026-12-07
+
+- 0.65.0: «Мне должны» — кому дал в долг
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MeaYVvDfwD2PCQu2tpkC5z
+
 ## 0.64.0 — 2026-12-07
 
 - 0.64.0: частые категории и список «Все» в окне записи
