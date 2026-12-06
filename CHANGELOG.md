@@ -1,5 +1,12 @@
 # Журнал изменений
 
+## 0.63.0 — 2026-12-07
+
+- 0.63.0: понятные тексты, простые настройки
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MeaYVvDfwD2PCQu2tpkC5z
+
 ## 0.62.0 — 2026-12-06
 
 - 0.62.0: новый герой, награда за каждый уровень, слизень на 50 уровней
