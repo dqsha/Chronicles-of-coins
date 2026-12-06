@@ -109,18 +109,18 @@ t('fmt negative', run('fmt(-100)'), '−100 ₸');
 run(`S=defaults();S.accounts=[{id:'a',name:'A',type:'cash',bal0:0}];NOW='2026-12-01';notes=[];S.streak.freezes=0;gainXp(xpAtLevel(5)+1,'t');`);
 t('level 5 reached', run('levelInfo(S.xp).L'), 5);
 t('freeze granted at L5', run('S.streak.freezes'), 1);
-t('unlocked list 1->5', run('unlockedBetween(1,5)'), ['Оружие: Стальной меч', 'Броня: Стёганка', 'Компаньон: Теневой кот']);
+t('unlocked list 1->5', run('unlockedBetween(1,5)'), ['Оружие: Железный меч', 'Причёска: Ирокез']);
 
 // equipment switching
 run(`S=defaults();S.xp=xpAtLevel(9);`);
-t('auto tier at L9: weapon index 1', run('equippedTier("weapon",9)'), 1);
+t('auto tier at L9: weapon index 2', run('equippedTier("weapon",9)'), 2);
 t('equip stick over steel', run('setEquip("weapon",0,9)'), true);
 t('first weapon now equipped', run('equippedTier("weapon",9)'), 0);
 t('cannot equip locked item', run('setEquip("weapon",3,9)'), false);
-t('re-equip best clears override', run('setEquip("weapon",1,9)&&S.equip.weapon===undefined'), true);
+t('re-equip best clears override', run('setEquip("weapon",2,9)&&S.equip.weapon===undefined'), true);
 run(`setEquip("weapon",0,9);`);
 t('manual choice survives level-up', run('equippedTier("weapon",20)'), 0);
-t('old save without equip field is safe', run(`S.equip=undefined;equippedTier("weapon",9)`), 1);
+t('old save without equip field is safe', run(`S.equip=undefined;equippedTier("weapon",9)`), 2);
 
 
 // ---- 0.2 goals ----
@@ -205,8 +205,9 @@ run(`NOW='2026-12-14';`);
 t('mood hungry after 3 days', run('petInfo().mood'), 'hungry');
 const xpBefore = run('S.xp');
 run(`for(let i=0;i<7;i++)feedPet();`);
-t('stage up at 8 feeds gives +10 xp', run('[petInfo().stage,S.xp-'+xpBefore+']'), [1, 10]);
-t('stage thresholds', run('(function(){const r=[];[0,7,8,23,24,59,60,200].forEach(x=>{S.pet.xp=x;r.push(petInfo().stage)});return r})()'), [0, 0, 1, 1, 2, 2, 3, 3]);
+t('8 feeds: pet level 4, +5 xp per level', run('[petInfo().lvl,S.xp-'+xpBefore+']'), [4, 15]);
+t('form changes every 5 levels', run('(function(){const r=[];[1,5,6,10,11,46,50].forEach(L=>{S.pet.xp=petXpAt(L);r.push([petInfo().lvl,petInfo().stage])});return r})()'), [[1,0],[5,0],[6,1],[10,1],[11,2],[46,9],[50,9]]);
+t('level 50 is max', run('(S.pet.xp=99999,petInfo().lvl)'), 50);
 t('max stage has no next', run('petInfo().next'), null);
 run(`S.pet.food=0;`);
 t('no food no feed', run('feedPet()'), false);

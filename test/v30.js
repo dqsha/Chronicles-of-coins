@@ -20,9 +20,9 @@ run("visitTick()");chk('after gap: restart at 1, best kept',run("S.visit.count")
 chk('merge: newer visit wins, best/total max',run("mergeStates({epoch:'e',savedAt:5,visit:{count:5,last:'2026-11-16',best:5,total:9}},{epoch:'e',savedAt:9,visit:{count:1,last:'2026-11-10',best:3,total:4}}).visit.count")===5&&run("mergeStates({epoch:'e',savedAt:5,visit:{count:5,last:'2026-11-16',best:5,total:9}},{epoch:'e',savedAt:9,visit:{count:1,last:'2026-11-10',best:3,total:4}}).visit.total")===9);
 chk('camp card shows title line, not visit counter',(run("heroCard(true)")).includes('Титул')&&!(run("heroCard(true)")).includes('Заходов подряд'));
 run("S.onboarded=false;UI.form={name:'',cash:'',card:''}");
-act('setcls','mage');act('setskin','2');
-chk('onboarding: hero picked',run("S.hero.cls")==='mage'&&run("S.hero.skin")===2);
-chk('onboarding sheet has hero preview + class picker',run("sheetOnboard()").includes('data-act="setcls"')&&run("sheetOnboard()").includes('pxh'));
+act('setcls','mage');act('sethair','3');
+chk('onboarding: hero picked',run("S.hero.cls")==='mage'&&run("S.hero.hs")===3);
+chk('onboarding sheet has hero preview + class picker',run("sheetOnboard()").includes('data-act="setcls"')&&run("sheetOnboard()").includes('class="h2"'));
 chk('old gemini assets removed from app',!h.includes('assets/hero/')&&!h.includes('assets/avatar/')&&!h.includes('assets/weapon/'));
 S_=run("S.onboarded=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:1000}];S.tx=[{id:'u1',type:'exp',amount:100,cat:'none',acc:'a',date:'2026-11-16',note:'',ts:1}];UI.tab='home';render();1");
 chk('home shows uncategorized button',app().includes('data-act="fixcat"'));
