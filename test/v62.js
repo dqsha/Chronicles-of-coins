@@ -13,8 +13,8 @@ run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'К�
 // герой
 run("S.hero={cls:'rogue',hs:4};S.xp=xpAtLevel(13)");
 let a=run("heroArt(13)");
-chk('hero: armor+hair+weapon layers',a.includes('rogue-a3.webp')&&a.includes('rogue-h4m.webp')&&a.includes('rogue-w3.webp'));
-run("S.xp=xpAtLevel(45)");a=run("heroArt(45)");
+chk('hero: armor+hair+weapon layers',a.includes('rogue-a2.webp')&&a.includes('rogue-h4.webp')&&!a.includes('-w'));
+run("S.xp=xpAtLevel(50)");a=run("heroArt(50)");
 chk('rogue legendary armor hides hair (gold mask)',a.includes('rogue-a6.webp')&&!a.includes('-h4'));
 chk('old save with race/skin still works',run("(S.hero={race:'orc',skin:3,hair:5},heroLook().cls+heroLook().hs)")==='warrior1');
 run("S.xp=0");act('sethair','16');chk('locked hairstyle cannot be picked',run("heroLook().hs")===1);
@@ -30,4 +30,7 @@ chk('migration runs once',(run("petInfo()"),run("S.pet.xp"))===35);
 chk('grow sheet shows 10 forms',(run("sheetGrow()").match(/class="pst/g)||[]).length===10);
 chk('pet card shows level',run("petCard()").includes(' ур.'));
 chk('path to 50 needs hundreds of feeds',run("petXpAt(50)")>400&&run("petXpAt(50)")<700);
+chk('every level 2..50 gives a reward',[...Array(49)].every((_,i)=>run('lvlReward('+(i+2)+').length')>0));
+chk('chest on empty level gives food',(run("S.pet={food:0,xp:0,kind:'slime',v2:1,name:'Ж'};S.xp=xpAtLevel(14)-1;gainXp(1,'t');S.pet.food"))===3+run('chestFood(14)'));
+chk('weapon not in hero hands',!run('heroArt(50)').includes('-w'));
 console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);

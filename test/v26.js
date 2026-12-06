@@ -62,5 +62,5 @@ act('pets');chk('pets sheet shows 10 slime forms',(lay().match(/class="pst/g)||[
 chk('future forms hidden',(lay().match(/pst hid/g)||[]).length===8);
 act('close');
 // предупреждение о level-up: компаньон в списке открытий
-chk('unlock list has hairstyle',run("unlockedBetween(2,3)").some(x=>x.includes('Ирокез')));
+chk('unlock list has hairstyle',run("unlockedBetween(2,3)").some(x=>x.includes('Косы')));
 console.log(bad?'FAILED '+bad:'ALL OK');
