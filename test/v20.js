@@ -18,7 +18,7 @@ chk('balance in tenge',run("accBal(S.accounts[0])")===90000);
 chk('remembers last currency',run("S.lastCur")==='USD'&&run("newF('exp').cur")==='USD');
 run("UI.tab='list';render()");chk('list shows $20 and ≈ tenge',app().includes('−$20')&&app().includes('≈ '+run("fmt(10000)")));
 run("S.rates.r.USD=0.0025");chk('old record keeps its rate',run("S.tx[S.tx.length-1].amount")===10000);
-act('txopen',x.id);chk('edit shows dollar amount',run("UI.E.amount")==='20'&&lay().includes('Курс записи'));
+act('txopen',x.id);chk('edit shows dollar amount',run("UI.E.amount")==='20'&&lay().includes('Курс: '));
 run("UI.E.amount='30'");act('txsave');chk('edit recomputes with record rate',run("S.tx[S.tx.length-1].oamt")===30&&run("S.tx[S.tx.length-1].amount")===15000);
 act('add','exp');run("UI.F.cur='RUB';UI.F.amount='100';UI.F.cat='food'");run("saveTxForm()");chk('no rate -> error',String(run("UI.F.err")).includes('Нет курса'));
 chk('repeat keeps currency',run("repeatList('exp')[0].ocur")==='USD');

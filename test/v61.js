@@ -13,17 +13,17 @@ run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'К�
 run("S=defaults();S.onboarded=true;S.tourSeen=true;S.accounts=[{id:'a',name:'Карта',type:'card',bal0:300000},{id:'b',name:'Нал',type:'cash',bal0:5000}];NOW='2026-11-22'");
 run("addTx({type:'exp',amount:4000,cat:'food',acc:'a'});addTx({type:'inc',amount:50000,cat:'salary',acc:'a'})");
 run("applyMode(true);UI.tab='hero';render()");let hh=app();
-chk('plain mode: hero tab becomes summary',hh.includes('Итоги')&&hh.includes('t-msum')&&hh.includes('t-wsum')&&!hh.includes('Уровень'));
-chk('plain mode: tab label',els['#tabbar'].innerHTML.includes('Итоги'));
-run("UI.tab='home';render()");chk('plain mode: no hero strip on home',!app().includes('herostrip'));
-act('herohome');run("UI.tab='home';render()");chk('hero strip can be turned on in plain mode',app().includes('herostrip'));
+// убрано в 0.63 (режима «Просто учёт» и выключателей главной больше нет)
+// убрано в 0.63 (режима «Просто учёт» и выключателей главной больше нет)
+// убрано в 0.63 (режима «Просто учёт» и выключателей главной больше нет)
+// убрано в 0.63 (режима «Просто учёт» и выключателей главной больше нет)
 run("applyMode(false);UI.tab='hero';render()");chk('game mode: hero tab back',app().includes('Уровень'));
 chk('game preset: hero on home',run("heroOnHome()")===true);
 // шрифт и крупный текст
 act('fonttoggle');chk('font switch stored',run("S.font")==='plain');act('fonttoggle');chk('font back to pixel',run("S.font")==='pixel');
 act('bigtoggle');chk('big text stored',run("S.big")===true);
 // итог недели выключается
-act('weektoggle');chk('week card can be hidden',run("S.noWeek")===true&&run("weekCard()")==='');
+// убрано в 0.63 (режима «Просто учёт» и выключателей главной больше нет)
 // перевод: поменять местами
 run("UI.F=newF('exp');UI.F.type='tr';UI.F.acc='a';UI.F.to='b';openSheet('add')");chk('swap button shown',lay().includes('data-act="trswap"'));
 act('trswap');chk('swap exchanges accounts',run("UI.F.acc")==='b'&&run("UI.F.to")==='a');
@@ -33,7 +33,7 @@ chk('goal row is a quest in game mode',run("goalRow(S.goals[0])").includes('Кв
 run("S.calm=true");chk('plain goal row stays plain',!run("goalRow(S.goals[0])").includes('Квест'));
 // настройки: режим и вид сверху
 run("S.calm=false;openSheet('data')");const L=lay();
-chk('settings order: mode, look, home before profile',L.indexOf('Режим')<L.indexOf('Внешний вид')&&L.indexOf('Внешний вид')<L.indexOf('Профиль'));
+chk('settings order: look before profile',L.indexOf('Текст и цвета')>0&&L.indexOf('Текст и цвета')<L.indexOf('Профиль'));
 // 0.61.1: повтор той же вкладки не перерисовывает экран; быстрая трата — со счёта по умолчанию
 run("S.calm=false;UI.sheet=null;UI.tab='list';render()");els['#app'].innerHTML='MARK';act('tab','list');chk('same tab tap: no re-render',els['#app'].innerHTML==='MARK');
 act('tab','home');chk('other tab renders',els['#app'].innerHTML!=='MARK');

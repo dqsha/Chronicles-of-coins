@@ -26,9 +26,9 @@ chk('button has visible text',app().includes('>скрыть</button>'));
 run("UI.tab='home';S.lefty=false");chk('right-hand: left swipe -> next',run("swipeTab(-100)")&&run("UI.tab")==='list');
 chk('right swipe -> back',run("swipeTab(100)")&&run("UI.tab")==='home');
 chk('no wrap past first',run("swipeTab(100)")===false&&run("UI.tab")==='home');
-run("S.lefty=true");chk('lefty mirrored',run("swipeTab(100)")&&run("UI.tab")==='list');
-run("UI.tab='hero'");chk('lefty no wrap past last',run("swipeTab(100)")===false);
-run("UI.form={name:'x',import:'',err:''};openSheet('data')");chk('lefty toggle in settings',/data-act="lefty" role="switch" aria-checked="true"/.test(els['#layer'].innerHTML));
+run("S.lefty=true;render()");chk('lefty is gone: always right-hand',run("S.lefty")===false);
+
+run("UI.form={name:'x',import:'',err:''};openSheet('data')");chk('no lefty toggle in settings',!/data-act="lefty"/.test(els['#layer'].innerHTML));
 chk('compact is tappable',run("fmtC(5e9)").includes('data-act=\"fullnum\"'));
 run("UI.tab='wallet';render()");chk('scene shows plain text',!/<div class="r">[^<]*&lt;span/.test(app()));
 chk('dots in tabbar',els['#tabbar'].innerHTML.includes('tdots'));

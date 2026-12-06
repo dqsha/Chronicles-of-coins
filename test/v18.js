@@ -12,5 +12,5 @@ chk('absurd number capped',run("fmtCt(5e22)").replace(/\u00a0/g,' ')==='999+ т�
 ['home','list','stats','wallet','plan','hero'].forEach(t=>{run(`UI.tab='${t}';render()`);const txt=app().replace(/<[^>]+>/g,'');
   chk(t+': no html code in text',!/data-act|class=|&lt;span/.test(txt));chk(t+': no 15+ digit numbers',!/\d{1,3}( \d{3}){5,}/.test(txt))});
 run("UI.F={type:'exp',amount:'2000000000000',cat:'food',acc:'a',date:'2026-11-10',note:'',err:''};UI.sheet={k:'tx'}");
-run("try{saveTxForm()}catch(e){}");chk('input over limit rejected',String(run("UI.F.err")).includes('Слишком большая'));
+run("try{saveTxForm()}catch(e){}");chk('input over limit rejected',String(run("UI.F.err")).includes('Максимум'));
 console.log(bad?bad+' FAILED':'V18 OK');
